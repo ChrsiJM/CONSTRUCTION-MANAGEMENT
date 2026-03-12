@@ -1,0 +1,120 @@
+<!-- templates/estimate_stage_detailed.html -->
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-md-8 mx-auto">
+            <div class="card shadow">
+                <div class="card-header bg-primary text-white">
+                    <h4><i class="fas fa-calculator"></i> {{ stage_name }} Estimation - {{ project.project_name }}</h4>
+                </div>
+                <div class="card-body">
+                    
+                    {% if stage_name == 'Foundation' %}
+                    <div class="alert alert-info">
+                        <h5><i class="fas fa-info-circle"></i> Foundation Stone Selection</h5>
+                        <p>For foundations, stones need to be strong and well-shaped. Choose the type:</p>
+                    </div>
+                    
+                    <form method="POST" action="{{ url_for('calculate_stage', project_id=project.id, stage_name=stage_name) }}">
+                        <div class="row">
+                            {% for stone_key, stone in stone_types.items() %}
+                            <div class="col-md-6 mb-3">
+                                <div class="card h-100 {% if loop.first %}border-primary{% endif %}">
+                                    <div class="card-body">
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="radio" name="stone_type" 
+                                                   id="stone_{{ loop.index }}" value="{{ stone_key }}"
+                                                   {% if loop.first %}checked{% endif %}>
+                                            <label class="form-check-label" for="stone_{{ loop.index }}">
+                                                <h5>{{ stone_key }}</h5>
+                                                <p class="mb-1"><strong>Size:</strong> {{ stone.size }}</p>
+                                                <p class="mb-1"><strong>Price:</strong> KES {{ stone.price_per_piece }}/piece</p>
+                                                <p class="mb-1"><strong>Use:</strong> {{ stone.use }}</p>
+                                                <p class="text-muted small">{{ stone.description }}</p>
+                                            </label>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                        
+                        <button type="submit" class="btn btn-primary w-100 mt-3">
+                            <i class="fas fa-calculator"></i> Calculate Foundation Estimate
+                        </button>
+                    </form>
+                    
+                    {% elif stage_name == 'Walling' %}
+                    <div class="alert alert-info">
+                        <h5><i class="fas fa-info-circle"></i> Walling Stone Selection</h5>
+                        <p>Choose the type of stones for your walls:</p>
+                    </div>
+                    
+                    <form method="POST" action="{{ url_for('calculate_stage', project_id=project.id, stage_name=stage_name) }}">
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <div class="card border-primary">
+                                    <div class="card-body">
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="radio" name="stone_type" 
+                                                   id="stone_6x9" value="6x9 machine cut" checked>
+                                            <label class="form-check-label" for="stone_6x9">
+                                                <h5>6x9 Machine Cut</h5>
+                                                <p><strong>Price:</strong> KES 55/piece</p>
+                                                <p><strong>Coverage:</strong> 45 pieces per sqm</p>
+                                                <p class="text-muted">Standard walling stones, uniform and easy to work with</p>
+                                            </label>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="col-md-6 mb-3">
+                                <div class="card">
+                                    <div class="card-body">
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="radio" name="stone_type" 
+                                                   id="stone_9x9" value="9x9 machine cut">
+                                            <label class="form-check-label" for="stone_9x9">
+                                                <h5>9x9 Machine Cut</h5>
+                                                <p><strong>Price:</strong> KES 75/piece</p>
+                                                <p><strong>Coverage:</strong> 25 pieces per sqm</p>
+                                                <p class="text-muted">Larger stones for stronger walls, fewer pieces needed</p>
+                                            </label>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="col-md-6 mb-3">
+                                <div class="card">
+                                    <div class="card-body">
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="radio" name="stone_type" 
+                                                   id="stone_6x9_hand" value="6x9 hand cut">
+                                            <label class="form-check-label" for="stone_6x9_hand">
+                                                <h5>6x9 Hand Cut</h5>
+                                                <p><strong>Price:</strong> KES 48/piece</p>
+                                                <p><strong>Coverage:</strong> 45 pieces per sqm</p>
+                                                <p class="text-muted">Cheaper but less uniform, requires more mortar</p>
+                                            </label>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <button type="submit" class="btn btn-primary w-100 mt-3">
+                            <i class="fas fa-calculator"></i> Calculate Walling Estimate
+                        </button>
+                    </form>
+                    {% endif %}
+                    
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

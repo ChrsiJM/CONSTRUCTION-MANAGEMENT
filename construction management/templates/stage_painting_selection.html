@@ -1,0 +1,60 @@
+<!-- templates/stage_painting_selection.html -->
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-md-8 mx-auto">
+            <div class="card shadow">
+                <div class="card-header bg-primary text-white">
+                    <h4><i class="fas fa-paint-roller"></i> Paint Selection</h4>
+                </div>
+                <div class="card-body">
+
+                    <div class="alert alert-info">
+                        <h5>Project: {{ project.project_name }}</h5>
+                        <p>Stage: <strong>{{ stage_name }}</strong> | Construction: <strong>{{ construction_type|title }}</strong></p>
+                        <p>Floor Area: {{ project.floor_area() }} m² | Estimated Wall Area: {{ (project.floor_area() * 2.5)|int }} m²</p>
+                    </div>
+
+                    <form method="POST">
+                        <div class="mb-4">
+                            <label class="form-label fw-bold">Select Paint Type:</label>
+                            <div class="row">
+                                {% for paint_key, paint in paint_types.items() %}
+                                <div class="col-md-6 mb-3">
+                                    <div class="card h-100 {% if loop.first %}border-primary{% endif %}">
+                                        <div class="card-body">
+                                            <div class="form-check">
+                                                <input class="form-check-input" type="radio" name="paint_type"
+                                                       id="paint_{{ loop.index }}" value="{{ paint_key }}"
+                                                       {% if loop.first %}checked{% endif %}>
+                                                <label class="form-check-label" for="paint_{{ loop.index }}">
+                                                    <h5>{{ paint_key }}</h5>
+                                                    <p class="mb-1"><strong>Price:</strong> KES {{ paint.price_per_5l_tin }}/5L tin</p>
+                                                    <p class="mb-1"><strong>Coverage:</strong> {{ paint.coverage_per_tin_m2 }} m² per tin</p>
+                                                    <p class="text-muted small">{{ paint.description }}</p>
+                                                </label>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                {% endfor %}
+                            </div>
+                        </div>
+
+                        <div class="alert alert-warning">
+                            <i class="fas fa-info-circle"></i>
+                            <strong>Note:</strong> Estimate includes 2 coats of paint plus primer, masking tape, sandpaper, brushes/rollers, and professional labour.
+                        </div>
+
+                        <button type="submit" class="btn btn-primary w-100">
+                            <i class="fas fa-calculator"></i> Calculate Painting Estimate
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,257 @@
+<!-- templates/stage_result.html - Fix line 96 -->
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-12">
+            <div class="card shadow">
+                <div class="card-header bg-success text-white">
+                    <h4><i class="fas fa-check-circle"></i> {{ result.stage_name }} Estimate Results</h4>
+                </div>
+                <div class="card-body">
+
+                    <div class="alert alert-info">
+                        <h5>Project: {{ project.project_name }}</h5>
+                        <p>
+                            <strong>Building Type:</strong> {{ project.building_type }} |
+                            <strong>Dimensions:</strong> {{ project.length }}m × {{ project.width }}m |
+                            <strong>Floors:</strong> {{ project.floors }} |
+                            <strong>Floor Area:</strong> {{ project.floor_area() }} m²
+                        </p>
+                        <p>
+                            <strong>Construction Type:</strong> {{ result.construction_name if result.construction_name else result.construction_type }}
+                        </p>
+                    </div>
+
+                    <!-- Stage Requirements -->
+                    {% if result.requirements %}
+                    <div class="card mb-4">
+                        <div class="card-header bg-light">
+                            <h5 class="mb-0"><i class="fas fa-clipboard-list"></i> Stage Requirements</h5>
+                        </div>
+                        <div class="card-body">
+                            <table class="table table-sm table-borderless">
+                                {% for key, value in result.requirements.items() %}
+                                <tr>
+                                    <th width="200">{{ key|replace('_', ' ')|title }}:</th>
+                                    <td>{{ value }}</td>
+                                </tr>
+                                {% endfor %}
+                            </table>
+                        </div>
+                    </div>
+                    {% endif %}
+
+                    <!-- Materials Breakdown -->
+                    <h5 class="mt-4"><i class="fas fa-cubes"></i> Materials Required</h5>
+                    <div class="table-responsive">
+                        <table class="table table-bordered">
+                            <thead class="table-primary">
+                                <tr>
+                                    <th>Material</th>
+                                    <th>Quantity</th>
+                                    <th>Unit</th>
+                                    <th>Unit Price (KES)</th>
+                                    <th>Total (KES)</th>
+                                    <th>Calculation</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for material in result.materials %}
+                                <tr>
+                                    <td>{{ material.name }}</td>
+                                    <td>{{ material.quantity }}</td>
+                                    <td>{{ material.unit }}</td>
+                                    <td class="text-end">{{ "{:,.0f}".format(material.unit_price|float) }}</td>
+                                    <td class="text-end">{{ "{:,.0f}".format(material.total|float) }}</td>
+                                    <td>
+                                        {% if material.quantity and material.unit_price %}
+                                        {{ material.quantity }} × KES {{ "{:,.0f}".format(material.unit_price|float) }}
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                            <tfoot class="table-success">
+                                <tr>
+                                    <th colspan="4" class="text-end">Total Materials:</th>
+                                    <th class="text-end">KES {{ "{:,.0f}".format(result.material_cost|float) }}</th>
+                                    <td></td>
+                                </tr>
+                            </tfoot>
+                        </table>
+                    </div>
+
+                    <!-- Material Calculations Detail -->
+                    {% if result.material_calculations %}
+                    <div class="card mb-3">
+                        <div class="card-header bg-light">
+                            <h6 class="mb-0"><i class="fas fa-calculator"></i> Material Calculations</h6>
+                        </div>
+                        <div class="card-body">
+                            <ul class="list-group">
+                                {% for calc in result.material_calculations %}
+                                <li class="list-group-item">
+                                    <strong>{{ calc.item }}:</strong> {{ calc.formula }} =
+                                    KES {{ "{:,.0f}".format(calc.total|float) }}  <!-- FIXED: added |float -->
+                                </li>
+                                {% endfor %}
+                            </ul>
+                        </div>
+                    </div>
+                    {% endif %}
+
+                    <!-- Labour Breakdown - DETAILED VIEW -->
+                    <h5 class="mt-4"><i class="fas fa-users"></i> Labour Required</h5>
+                    <div class="table-responsive">
+                        <table class="table table-bordered">
+                            <thead class="table-warning">
+                                <tr>
+                                    <th>Worker Role</th>
+                                    <th>Responsibility</th>
+                                    <th>Count</th>
+                                    <th>Daily Rate (KES)</th>
+                                    <th>Days</th>
+                                    <th>Total (KES)</th>
+                                    <th>Calculation</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for worker in result.labour_calculations %}
+                                    {% if worker.employee != 'TOTAL LABOUR TEAM' %}
+                                    <tr>
+                                        <td><strong>{{ worker.employee }}</strong></td>
+                                        <td><small>{{ worker.responsibility }}</small></td>
+                                        <td class="text-center">{{ worker.count }}</td>
+                                        <td class="text-end">{{ "{:,.0f}".format(worker.daily_rate_per_person|float) }}</td>
+                                        <td class="text-center">{{ worker.days }}</td>
+                                        <td class="text-end">{{ "{:,.0f}".format(worker.total|float) }}</td>
+                                        <td><small>{{ worker.breakdown }}</small></td>
+                                    </tr>
+                                    {% endif %}
+                                {% endfor %}
+                            </tbody>
+                            <tfoot class="table-success">
+                                {% for worker in result.labour_calculations %}
+                                    {% if worker.employee == 'TOTAL LABOUR TEAM' %}
+                                    <tr>
+                                        <th colspan="5" class="text-end">Total Labour ({{ worker.count }} workers):</th>
+                                        <th class="text-end">KES {{ "{:,.0f}".format(worker.total|float) }}</th>
+                                        <td><small>{{ worker.breakdown }}</small></td>
+                                    </tr>
+                                    {% endif %}
+                                {% endfor %}
+                            </tfoot>
+                        </table>
+                    </div>
+
+                    <!-- Labour Summary Cards -->
+                    <div class="row mt-3">
+                        <div class="col-md-4">
+                            <div class="card bg-light">
+                                <div class="card-body text-center">
+                                    <h6>Total Workers</h6>
+                                    <h3>{{ result.total_workers if result.total_workers else result.labour_calculations[-1].count }}</h3>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="card bg-light">
+                                <div class="card-body text-center">
+                                    <h6>Work Duration</h6>
+                                    <h3>{{ result.work_days if result.work_days else result.labour_calculations[0].days }} days</h3>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="card bg-light">
+                                <div class="card-body text-center">
+                                    <h6>Total Labour Cost</h6>
+                                    <h3>KES {{ "{:,.0f}".format(result.labour_cost|float) }}</h3>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Total Summary -->
+                    <div class="card mt-4 bg-success text-white">
+                        <div class="card-body">
+                            <!-- Calculation Steps -->
+                            <div class="row">
+                                <div class="col-12">
+                                    <h5>Cost Calculation:</h5>
+                                </div>
+                            </div>
+
+                            {% for summary in result.calculation_summary %}
+                            <div class="row mb-2">
+                                <div class="col-md-3">
+                                    <strong>{{ summary.step }}:</strong>
+                                </div>
+                                <div class="col-md-6">
+                                    {{ summary.formula }}
+                                </div>
+                                <div class="col-md-3 text-end">
+                                    {{ summary.result }}
+                                </div>
+                            </div>
+                            {% endfor %}
+
+                            <hr class="bg-white">
+
+                            <!-- Final Total -->
+                            <div class="row">
+                                <div class="col-md-8">
+                                    <h4>TOTAL STAGE ESTIMATE</h4>
+                                </div>
+                                <div class="col-md-4 text-end">
+                                    <h3>KES {{ "{:,.0f}".format(result.total_cost|float) }}</h3>
+                                </div>
+                            </div>
+
+                            <!-- Duration -->
+                            <div class="row mt-3">
+                                <div class="col-12">
+                                    <p><i class="fas fa-clock"></i> <strong>Estimated Duration:</strong> {{ result.duration_days }} days</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Action Buttons -->
+                    <div class="mt-4 d-flex justify-content-between">
+                        <a href="{{ url_for('project_detail', project_id=project.id) }}" class="btn btn-secondary">
+                            <i class="fas fa-arrow-left"></i> Back to Project
+                        </a>
+                        <div>
+                            <a href="{{ url_for('estimate_stage', project_id=project.id) }}" class="btn btn-primary">
+                                <i class="fas fa-redo"></i> New Stage Estimate
+                            </a>
+                            <a href="{{ url_for('print_report', project_id=project.id) }}" class="btn btn-success">
+                                <i class="fas fa-print"></i> Print Report
+                            </a>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .table td, .table th {
+        vertical-align: middle;
+    }
+    .table tfoot tr {
+        font-weight: bold;
+    }
+    .bg-success .row {
+        color: white;
+    }
+    .card-header {
+        font-weight: bold;
+    }
+</style>
+{% endblock %}

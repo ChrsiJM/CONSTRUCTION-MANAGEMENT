@@ -1,0 +1,208 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container mt-4">
+    <!-- Report Header -->
+    <div class="row mb-4">
+        <div class="col">
+            <h2 class="text-primary">
+                <i class="fas fa-file-alt"></i> Project Cost Report
+            </h2>
+            <p class="lead">{{ project.project_name }}</p>
+        </div>
+        <div class="col-auto">
+            <button onclick="window.print()" class="btn btn-primary">
+                <i class="fas fa-print"></i> Print Report
+            </button>
+            <a href="{{ url_for('print_report', project_id=project.id) }}" class="btn btn-success">
+                <i class="fas fa-file-pdf"></i> Download PDF
+            </a>
+        </div>
+    </div>
+
+    <!-- Report Content -->
+    <div class="card shadow" id="reportContent">
+        <div class="card-body">
+            <!-- Company Header -->
+            <div class="text-center mb-4">
+                <h1>KENYAN CONSTRUCTION COST ESTIMATION SYSTEM</h1>
+                <h4>Project Cost Report</h4>
+                <p>Generated on: {{ now().strftime('%d/%m/%Y %H:%M') }}</p>
+            </div>
+
+            <!-- Project Information -->
+            <div class="row mb-4">
+                <div class="col-md-6">
+                    <table class="table table-bordered">
+                        <tr>
+                            <th>Project Name:</th>
+                            <td>{{ project.project_name }}</td>
+                        </tr>
+                        <tr>
+                            <th>Building Type:</th>
+                            <td>{{ project.building_type }}</td>
+                        </tr>
+                        <tr>
+                            <th>Dimensions:</th>
+                            <td>{{ project.length }}m x {{ project.width }}m</td>
+                        </tr>
+                        <tr>
+                            <th>Floors:</th>
+                            <td>{{ project.floors }}</td>
+                        </tr>
+                    </table>
+                </div>
+                <div class="col-md-6">
+                    <table class="table table-bordered">
+                        <tr>
+                            <th>Floor Area:</th>
+                            <td>{{ "%.0f"|format(project.floor_area()) }} sqm</td>
+                        </tr>
+                        <tr>
+                            <th>Location:</th>
+                            <td>{{ project.location or 'Not specified' }}</td>
+                        </tr>
+                        <tr>
+                            <th>Created:</th>
+                            <td>{{ project.created_at.strftime('%d/%m/%Y') }}</td>
+                        </tr>
+                        <tr>
+                            <th>Status:</th>
+                            <td>{{ project.status }}</td>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Executive Summary -->
+            <div class="card bg-light mb-4">
+                <div class="card-body">
+                    <h4>Executive Summary</h4>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <p><strong>Total Estimated Cost:</strong> KES {{ "%.0f"|format(summary.total_estimated) }}</p>
+                            <p><strong>Total Actual Cost:</strong> KES {{ "%.0f"|format(summary.total_actual) }}</p>
+                            <p><strong>Variance:</strong> KES {{ "%.0f"|format(summary.total_actual - summary.total_estimated) }}</p>
+                        </div>
+                        <div class="col-md-6">
+                            <p><strong>Estimated Duration:</strong> {{ project.estimated_duration_weeks }} weeks</p>
+                            <p><strong>Material Cost:</strong> KES {{ "%.0f"|format(summary.material_estimated) }}</p>
+                            <p><strong>Labour Cost:</strong> KES {{ "%.0f"|format(summary.labour_estimated) }}</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Cost Breakdown Table -->
+            <h4 class="mt-4">Cost Breakdown by Category</h4>
+            <table class="table table-bordered">
+                <thead class="table-primary">
+                    <tr>
+                        <th>Category</th>
+                        <th>Estimated (KES)</th>
+                        <th>Actual (KES)</th>
+                        <th>Difference (KES)</th>
+                        <th>Variance (%)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>Materials</td>
+                        <td>{{ "%.0f"|format(summary.material_estimated) }}</td>
+                        <td>{{ "%.0f"|format(summary.material_actual) }}</td>
+                        <td>{{ "%.0f"|format(summary.material_estimated - summary.material_actual) }}</td>
+                        <td>{{ "%.1f"|format(((summary.material_actual - summary.material_estimated) / summary.material_estimated * 100) if summary.material_estimated else 0) }}</td>
+                    </tr>
+                    <tr>
+                        <td>Labour</td>
+                        <td>{{ "%.0f"|format(summary.labour_estimated) }}</td>
+                        <td>{{ "%.0f"|format(summary.labour_actual) }}</td>
+                        <td>{{ "%.0f"|format(summary.labour_estimated - summary.labour_actual) }}</td>
+                        <td>{{ "%.1f"|format(((summary.labour_actual - summary.labour_estimated) / summary.labour_estimated * 100) if summary.labour_estimated else 0) }}</td>
+                    </tr>
+                    <tr>
+                        <td>Transport</td>
+                        <td>{{ "%.0f"|format(summary.transport_estimated) }}</td>
+                        <td>{{ "%.0f"|format(summary.transport_actual) }}</td>
+                        <td>{{ "%.0f"|format(summary.transport_estimated - summary.transport_actual) }}</td>
+                        <td>{{ "%.1f"|format(((summary.transport_actual - summary.transport_estimated) / summary.transport_estimated * 100) if summary.transport_estimated else 0) }}</td>
+                    </tr>
+                    <tr>
+                        <td>Contingency (10%)</td>
+                        <td>{{ "%.0f"|format(summary.contingency_estimated) }}</td>
+                        <td>N/A</td>
+                        <td>N/A</td>
+                        <td>N/A</td>
+                    </tr>
+                    <tr class="table-success">
+                        <th>TOTAL</th>
+                        <th>{{ "%.0f"|format(summary.total_estimated) }}</th>
+                        <th>{{ "%.0f"|format(summary.total_actual) }}</th>
+                        <th>{{ "%.0f"|format(summary.total_estimated - summary.total_actual) }}</th>
+                        <th>{{ "%.1f"|format(((summary.total_actual - summary.total_estimated) / summary.total_estimated * 100) if summary.total_estimated else 0) }}</th>
+                    </tr>
+                </tbody>
+            </table>
+
+            <!-- Stage Breakdown -->
+            <h4 class="mt-4">Stage-by-Stage Breakdown</h4>
+            <table class="table table-bordered">
+                <thead class="table-primary">
+                    <tr>
+                        <th>Stage</th>
+                        <th>Estimated (KES)</th>
+                        <th>Actual (KES)</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for stage in stages_data %}
+                    <tr>
+                        <td>{{ stage.name }}</td>
+                        <td>{{ "%.0f"|format(stage.estimated) }}</td>
+                        <td>{{ "%.0f"|format(stage.actual) }}</td>
+                        <td>
+                            {% if stage.status == 'Completed' %}
+                                <span class="badge bg-success">Completed</span>
+                            {% elif stage.status == 'In Progress' %}
+                                <span class="badge bg-warning">In Progress</span>
+                            {% else %}
+                                <span class="badge bg-secondary">Pending</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+
+            <!-- Notes -->
+            <div class="mt-4">
+                <h5>Notes:</h5>
+                <ul>
+                    <li>All costs are in Kenyan Shillings (KES)</li>
+                    <li>Material prices based on current market rates (2024)</li>
+                    <li>Labour rates based on standard Kenyan construction industry rates</li>
+                    <li>10% contingency has been added to all estimates</li>
+                    <li>Transport costs vary based on location and material quantity</li>
+                </ul>
+            </div>
+
+            <!-- Footer -->
+            <div class="text-center mt-5 pt-3 border-top">
+                <p class="text-muted">
+                    This report was generated by the Kenyan Construction Cost Estimation System<br>
+                    For more information, contact the project manager
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    function now() {
+        return new Date();
+    }
+</script>
+{% endblock %}

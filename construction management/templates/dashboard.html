@@ -1,0 +1,224 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2><i class="fas fa-tachometer-alt"></i> Dashboard</h2>
+        <a href="{{ url_for('create_project') }}" class="btn btn-primary">
+            <i class="fas fa-plus-circle"></i> New Project
+        </a>
+    </div>
+
+    <!-- Statistics Cards -->
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="card text-white bg-primary">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="card-title">Total Projects</h6>
+                            <h2 class="mb-0">{{ total_projects }}</h2>
+                        </div>
+                        <i class="fas fa-project-diagram fa-3x opacity-50"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-3">
+            <div class="card text-white bg-success">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="card-title">Estimated Total</h6>
+                            <h5 class="mb-0">KES {{ "%.0f"|format(total_estimated) }}</h5>
+                        </div>
+                        <i class="fas fa-calculator fa-3x opacity-50"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-3">
+            <div class="card text-white bg-info">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="card-title">In Progress</h6>
+                            <h2 class="mb-0">{{ in_progress }}</h2>
+                        </div>
+                        <i class="fas fa-spinner fa-3x opacity-50"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-3">
+            <div class="card text-white bg-warning">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="card-title">Completed</h6>
+                            <h2 class="mb-0">{{ completed }}</h2>
+                        </div>
+                        <i class="fas fa-check-circle fa-3x opacity-50"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Projects List -->
+    <div class="card shadow">
+        <div class="card-header bg-primary text-white">
+            <h5 class="mb-0"><i class="fas fa-list"></i> Your Projects</h5>
+        </div>
+        <div class="card-body">
+            {% if projects %}
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Project Name</th>
+                                <th>Building Type</th>
+                                <th>Dimensions</th>
+                                <th>Est. Cost</th>
+                                <th>Act. Cost</th>
+                                <th>Status</th>
+                                <th>Created</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for project in projects %}
+                            <tr class="project-row" data-href="{{ url_for('project_detail', project_id=project.id) }}" style="cursor: pointer;">
+                                <td>
+                                    <strong>{{ project.project_name }}</strong>
+                                    <br>
+                                    <small class="text-muted">Click to continue</small>
+                                </td>
+                                <td>{{ project.building_type }}</td>
+                                <td>{{ project.length }}m x {{ project.width }}m <br> <small>{{ project.floors }} floor(s)</small></td>
+                                <td>
+                                    <span class="badge bg-success">KES {{ "%.0f"|format(project.estimated_total_cost) }}</span>
+                                </td>
+                                <td>
+                                    <span class="badge bg-info">KES {{ "%.0f"|format(project.actual_total_cost) }}</span>
+                                </td>
+                                <td>
+                                    {% if project.status == 'Completed' %}
+                                        <span class="badge bg-success">Completed</span>
+                                    {% elif project.status == 'In Progress' %}
+                                        <span class="badge bg-info">In Progress</span>
+                                    {% else %}
+                                        <span class="badge bg-secondary">Planning</span>
+                                    {% endif %}
+                                </td>
+                                <td>{{ project.created_at.strftime('%d/%m/%Y') }}</td>
+                                <td>
+                                    <div class="btn-group btn-group-sm" role="group">
+                                        <a href="{{ url_for('project_detail', project_id=project.id) }}" class="btn btn-info" title="View Project" onclick="event.stopPropagation();">
+                                            <i class="fas fa-eye"></i>
+                                        </a>
+                                        <a href="{{ url_for('cost_comparison', project_id=project.id) }}" class="btn btn-primary" title="Compare Costs" onclick="event.stopPropagation();">
+                                            <i class="fas fa-chart-bar"></i>
+                                        </a>
+                                        <a href="{{ url_for('generate_report', project_id=project.id) }}" class="btn btn-success" title="Generate Report" onclick="event.stopPropagation();">
+                                            <i class="fas fa-file-pdf"></i>
+                                        </a>
+                                        <a href="{{ url_for('add_expense', project_id=project.id) }}" class="btn btn-warning" title="Add Expense" onclick="event.stopPropagation();">
+                                            <i class="fas fa-plus-circle"></i>
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                
+                <!-- Quick tip for users -->
+                <div class="alert alert-info mt-3">
+                    <i class="fas fa-info-circle"></i>
+                    <strong>Tip:</strong> Click on any project row to continue with estimation, or use the action buttons for specific tasks.
+                </div>
+                
+            {% else %}
+                <div class="text-center py-5">
+                    <i class="fas fa-tasks fa-4x text-muted mb-3"></i>
+                    <h5>No projects yet</h5>
+                    <p class="text-muted">Create your first construction project to get started</p>
+                    <a href="{{ url_for('create_project') }}" class="btn btn-primary">
+                        <i class="fas fa-plus-circle"></i> Create Project
+                    </a>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- JavaScript for clickable rows -->
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Make entire project row clickable
+    const rows = document.querySelectorAll('.project-row');
+    
+    rows.forEach(row => {
+        row.addEventListener('click', function(e) {
+            // Don't trigger if clicking on a button or link
+            if (e.target.tagName === 'A' || e.target.tagName === 'BUTTON' || 
+                e.target.closest('a') || e.target.closest('button')) {
+                return;
+            }
+            
+            const href = this.dataset.href;
+            if (href) {
+                window.location.href = href;
+            }
+        });
+        
+        // Add hover effect
+        row.addEventListener('mouseenter', function() {
+            this.style.backgroundColor = 'rgba(52, 152, 219, 0.1)';
+        });
+        
+        row.addEventListener('mouseleave', function() {
+            this.style.backgroundColor = '';
+        });
+    });
+    
+    console.log('Dashboard loaded - found ' + rows.length + ' projects');
+});
+</script>
+
+<style>
+/* Additional styling for better UX */
+.project-row {
+    transition: background-color 0.2s;
+}
+
+.project-row td {
+    vertical-align: middle;
+}
+
+.btn-group {
+    opacity: 0.8;
+    transition: opacity 0.2s;
+}
+
+.project-row:hover .btn-group {
+    opacity: 1;
+}
+
+/* Make sure buttons are clearly visible */
+.btn-group .btn {
+    margin: 0 2px;
+}
+
+/* Status badges */
+.badge {
+    font-size: 0.9em;
+    padding: 8px 12px;
+}
+</style>
+{% endblock %}

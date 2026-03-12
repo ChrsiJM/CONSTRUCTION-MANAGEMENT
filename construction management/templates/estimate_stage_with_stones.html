@@ -1,0 +1,139 @@
+<!-- templates/estimate_stage_with_stones.html -->
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card shadow">
+                <div class="card-header bg-success text-white">
+                    <h4 class="mb-0"><i class="fas fa-layer-group"></i> {{ stage_name }} Estimation</h4>
+                </div>
+                <div class="card-body">
+                    <p class="lead">Project: <strong>{{ project.project_name }}</strong></p>
+                    
+                    <div class="alert alert-info">
+                        <i class="fas fa-info-circle"></i>
+                        <strong>Select the type of stones to use for {{ stage_name }}:</strong>
+                    </div>
+                    
+                    <form method="POST" action="{{ url_for('estimate_stage', project_id=project.id) }}">
+                        <input type="hidden" name="stage_name" value="{{ stage_name }}">
+                        
+                        <div class="row">
+                            {% if stage_name == 'Foundation' %}
+                                <div class="col-md-4 mb-3">
+                                    <div class="card h-100">
+                                        <div class="card-body">
+                                            <div class="form-check">
+                                                <input class="form-check-input" type="radio" name="stone_type" 
+                                                       id="stone_machine" value="Machine cut" checked>
+                                                <label class="form-check-label" for="stone_machine">
+                                                    <h5>Machine Cut</h5>
+                                                    <p class="mb-1"><strong>Price:</strong> KES 65/piece</p>
+                                                    <p class="mb-1"><strong>Size:</strong> 6x9x9</p>
+                                                    <p class="text-muted small">Uniform shape, good for foundation</p>
+                                                </label>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div class="col-md-4 mb-3">
+                                    <div class="card h-100">
+                                        <div class="card-body">
+                                            <div class="form-check">
+                                                <input class="form-check-input" type="radio" name="stone_type" 
+                                                       id="stone_hand" value="Hand cut quarry">
+                                                <label class="form-check-label" for="stone_hand">
+                                                    <h5>Hand Cut Quarry</h5>
+                                                    <p class="mb-1"><strong>Price:</strong> KES 45/piece</p>
+                                                    <p class="mb-1"><strong>Size:</strong> Irregular</p>
+                                                    <p class="text-muted small">Cheaper but irregular shape</p>
+                                                </label>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div class="col-md-4 mb-3">
+                                    <div class="card h-100">
+                                        <div class="card-body">
+                                            <div class="form-check">
+                                                <input class="form-check-input" type="radio" name="stone_type" 
+                                                       id="stone_rock" value="Rock stone">
+                                                <label class="form-check-label" for="stone_rock">
+                                                    <h5>Rock Stone</h5>
+                                                    <p class="mb-1"><strong>Price:</strong> KES 80/piece</p>
+                                                    <p class="mb-1"><strong>Size:</strong> Large</p>
+                                                    <p class="text-muted small">Very strong for deep foundations</p>
+                                                </label>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                            {% elif stage_name == 'Walling' %}
+                                <div class="col-md-4 mb-3">
+                                    <div class="card h-100">
+                                        <div class="card-body">
+                                            <div class="form-check">
+                                                <input class="form-check-input" type="radio" name="stone_type" 
+                                                       id="stone_6x9_machine" value="6x9 machine cut" checked>
+                                                <label class="form-check-label" for="stone_6x9_machine">
+                                                    <h5>6x9 Machine Cut</h5>
+                                                    <p class="mb-1"><strong>Price:</strong> KES 55/piece</p>
+                                                    <p class="mb-1"><strong>Coverage:</strong> 45 pcs/sqm</p>
+                                                    <p class="text-muted small">Standard walling stones</p>
+                                                </label>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div class="col-md-4 mb-3">
+                                    <div class="card h-100">
+                                        <div class="card-body">
+                                            <div class="form-check">
+                                                <input class="form-check-input" type="radio" name="stone_type" 
+                                                       id="stone_9x9_machine" value="9x9 machine cut">
+                                                <label class="form-check-label" for="stone_9x9_machine">
+                                                    <h5>9x9 Machine Cut</h5>
+                                                    <p class="mb-1"><strong>Price:</strong> KES 75/piece</p>
+                                                    <p class="mb-1"><strong>Coverage:</strong> 25 pcs/sqm</p>
+                                                    <p class="text-muted small">Larger stones for stronger walls</p>
+                                                </label>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div class="col-md-4 mb-3">
+                                    <div class="card h-100">
+                                        <div class="card-body">
+                                            <div class="form-check">
+                                                <input class="form-check-input" type="radio" name="stone_type" 
+                                                       id="stone_6x9_hand" value="6x9 hand cut">
+                                                <label class="form-check-label" for="stone_6x9_hand">
+                                                    <h5>6x9 Hand Cut</h5>
+                                                    <p class="mb-1"><strong>Price:</strong> KES 48/piece</p>
+                                                    <p class="mb-1"><strong>Coverage:</strong> 45 pcs/sqm</p>
+                                                    <p class="text-muted small">Cheaper but less uniform</p>
+                                                </label>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            {% endif %}
+                        </div>
+                        
+                        <button type="submit" class="btn btn-success w-100 mt-3">
+                            <i class="fas fa-calculator"></i> Calculate Estimate
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

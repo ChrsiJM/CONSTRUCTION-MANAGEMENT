@@ -1,0 +1,69 @@
+<!-- templates/stage_roofing_selection.html -->
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-md-8 mx-auto">
+            <div class="card shadow">
+                <div class="card-header bg-primary text-white">
+                    <h4><i class="fas fa-home"></i> Roofing Material Selection</h4>
+                </div>
+                <div class="card-body">
+
+                    <div class="alert alert-info">
+                        <h5>Project: {{ project.project_name }}</h5>
+                        <p>Stage: <strong>{{ stage_name }}</strong> | Construction: <strong>{{ construction_type|title }}</strong></p>
+                        <p>Floor Area: {{ project.floor_area() }} m² | Estimated Roof Area: {{ (project.floor_area() * 1.3)|int }} m²</p>
+                    </div>
+
+                    <form method="POST">
+                        <div class="mb-4">
+                            <label class="form-label fw-bold">Select Roofing Type:</label>
+                            <div class="row">
+                                {% for roofing_key, roofing in roofing_types.items() %}
+                                <div class="col-md-6 mb-3">
+                                    <div class="card h-100 {% if loop.first %}border-primary{% endif %}">
+                                        <div class="card-body">
+                                            <div class="form-check">
+                                                <input class="form-check-input" type="radio" name="roofing_type"
+                                                       id="roofing_{{ loop.index }}" value="{{ roofing_key }}"
+                                                       {% if loop.first %}checked{% endif %}>
+                                                <label class="form-check-label" for="roofing_{{ loop.index }}">
+                                                    <h5>{{ roofing_key }}</h5>
+                                                    <p class="mb-1">
+                                                        <strong>Price:</strong>
+                                                        {% if roofing.price_per_sheet %}
+                                                            KES {{ roofing.price_per_sheet }}/sheet
+                                                        {% else %}
+                                                            KES {{ roofing.price_per_m2 }}/m²
+                                                        {% endif %}
+                                                    </p>
+                                                    {% if roofing.sheet_coverage_m2 %}
+                                                    <p class="mb-1"><strong>Coverage:</strong> {{ roofing.sheet_coverage_m2 }} m² per sheet</p>
+                                                    {% endif %}
+                                                    <p class="text-muted small">{{ roofing.description }}</p>
+                                                </label>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                {% endfor %}
+                            </div>
+                        </div>
+
+                        <div class="alert alert-warning">
+                            <i class="fas fa-info-circle"></i>
+                            <strong>Note:</strong> Estimate includes timber structure, roofing sheets, nails, ridge caps, and professional labour.
+                        </div>
+
+                        <button type="submit" class="btn btn-primary w-100">
+                            <i class="fas fa-calculator"></i> Calculate Roofing Estimate
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

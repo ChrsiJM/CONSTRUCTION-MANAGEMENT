@@ -1,0 +1,87 @@
+<!-- templates/stage_stone_selection.html -->
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-md-8 mx-auto">
+            <div class="card shadow">
+                <div class="card-header bg-primary text-white">
+                    <h4><i class="fas fa-cubes"></i> Stone Selection for {{ stage_name }}</h4>
+                </div>
+                <div class="card-body">
+
+                    <div class="alert alert-info">
+                        <h5>Project: {{ project.project_name }}</h5>
+                        <p>Stage: <strong>{{ stage_name }}</strong> | Construction: <strong>{{ construction_type|title }}</strong></p>
+                        <p>Dimensions: {{ project.length }}m × {{ project.width }}m | Floors: {{ project.floors }}</p>
+                    </div>
+
+                    <form method="POST">
+                        <!-- Stone Type Selection -->
+                        <div class="mb-4">
+                            <label class="form-label fw-bold">Select Stone Type:</label>
+                            <div class="row">
+                                {% for stone_key, stone in stone_types.items() %}
+                                <div class="col-md-6 mb-3">
+                                    <div class="card h-100 {% if loop.first %}border-primary{% endif %}">
+                                        <div class="card-body">
+                                            <div class="form-check">
+                                                <input class="form-check-input" type="radio" name="stone_type"
+                                                       id="stone_{{ loop.index }}" value="{{ stone_key }}"
+                                                       {% if loop.first %}checked{% endif %}>
+                                                <label class="form-check-label" for="stone_{{ loop.index }}">
+                                                    <h5>{{ stone_key }}</h5>
+                                                    <p class="mb-1"><strong>Size:</strong> {{ stone.size }}</p>
+                                                    <p class="mb-1"><strong>Price:</strong> KES {{ stone.price_per_piece }}/piece</p>
+                                                    <p class="mb-1"><strong>Coverage:</strong> {{ stone.coverage_per_m2 }} pieces/m²</p>
+                                                    <p class="mb-1"><strong>Use:</strong> {{ stone.use }}</p>
+                                                    <p class="text-muted small">{{ stone.description }}</p>
+                                                </label>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                {% endfor %}
+                            </div>
+                        </div>
+
+                        <!-- Cement Type Selection -->
+                        <div class="mb-4">
+                            <label class="form-label fw-bold">Select Cement Brand:</label>
+                            <select class="form-select" name="cement_type">
+                                {% for cement_key, cement in cement_types.items() %}
+                                <option value="{{ cement_key }}" {% if loop.first %}selected{% endif %}>
+                                    {{ cement_key }} - KES {{ cement.price_per_bag }}/bag
+                                </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <!-- Sand Type Selection -->
+                        <div class="mb-4">
+                            <label class="form-label fw-bold">Select Sand Type:</label>
+                            <select class="form-select" name="sand_type">
+                                {% for sand_key, sand in sand_types.items() %}
+                                <option value="{{ sand_key }}" {% if loop.first %}selected{% endif %}>
+                                    {{ sand_key }} - KES {{ sand.price_per_lorry }}/lorry
+                                </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <div class="alert alert-warning">
+                            <i class="fas fa-info-circle"></i>
+                            <strong>Note:</strong> Estimate includes stones, cement, sand, labour, and 10% contingency.
+                        </div>
+
+                        <button type="submit" class="btn btn-primary w-100">
+                            <i class="fas fa-calculator"></i> Calculate {{ stage_name }} Estimate
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

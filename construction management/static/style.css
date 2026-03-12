@@ -1,0 +1,184 @@
+/* Custom styles for Kenya Construction Planner */
+
+:root {
+    --kenya-green: #006233;
+    --kenya-red: #BB0A1E;
+    --kenya-black: #000000;
+    --kenya-white: #FFFFFF;
+}
+
+body {
+    background-color: #f8f9fa;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+.navbar.bg-primary {
+    background: linear-gradient(135deg, var(--kenya-green) 0%, var(--kenya-black) 50%, var(--kenya-red) 100%) !important;
+}
+
+.min-vh-75 {
+    min-height: 75vh;
+}
+
+.card {
+    border: none;
+    border-radius: 10px;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    transition: transform 0.2s;
+}
+
+.card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
+}
+
+.card-header {
+    border-radius: 10px 10px 0 0 !important;
+    font-weight: 600;
+}
+
+.bg-primary {
+    background: linear-gradient(135deg, var(--kenya-green), var(--kenya-black)) !important;
+}
+
+.bg-success {
+    background: linear-gradient(135deg, #28a745, #20c997) !important;
+}
+
+.bg-info {
+    background: linear-gradient(135deg, #17a2b8, #0dcaf0) !important;
+}
+
+.bg-warning {
+    background: linear-gradient(135deg, #ffc107, #fd7e14) !important;
+}
+
+.btn-primary {
+    background: linear-gradient(135deg, var(--kenya-green), var(--kenya-black));
+    border: none;
+    padding: 10px 25px;
+    font-weight: 600;
+    transition: all 0.3s;
+}
+
+.btn-primary:hover {
+    background: linear-gradient(135deg, var(--kenya-black), var(--kenya-red));
+    transform: scale(1.02);
+}
+
+.btn-outline-primary {
+    color: var(--kenya-green);
+    border-color: var(--kenya-green);
+}
+
+.btn-outline-primary:hover {
+    background: linear-gradient(135deg, var(--kenya-green), var(--kenya-black));
+    border-color: transparent;
+}
+
+.display-4, .display-6 {
+    font-weight: 700;
+    color: var(--kenya-black);
+}
+
+.table {
+    background-color: white;
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+.table thead th {
+    background-color: var(--kenya-green);
+    color: white;
+    font-weight: 600;
+    border: none;
+}
+
+.alert-info {
+    background: linear-gradient(135deg, #e3f2fd, #bbdefb);
+    border: none;
+    color: #0d47a1;
+}
+
+.progress {
+    border-radius: 20px;
+    overflow: hidden;
+}
+
+.progress-bar {
+    transition: width 0.5s ease;
+}
+
+/* Kenyan flag colors for highlights */
+.text-primary {
+    color: var(--kenya-green) !important;
+}
+
+.badge.bg-success {
+    background-color: var(--kenya-green) !important;
+}
+
+.badge.bg-warning {
+    background-color: var(--kenya-red) !important;
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+    .display-4 {
+        font-size: 2rem;
+    }
+    
+    .display-6 {
+        font-size: 1.5rem;
+    }
+    
+    .card-body {
+        padding: 1rem;
+    }
+}
+
+/* Form styling */
+.form-control:focus, .form-select:focus {
+    border-color: var(--kenya-green);
+    box-shadow: 0 0 0 0.2rem rgba(0, 98, 51, 0.25);
+}
+
+/* Navigation active link */
+.navbar-nav .nav-link.active {
+    font-weight: 700;
+    border-bottom: 2px solid white;
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+    width: 10px;
+}
+
+::-webkit-scrollbar-track {
+    background: #f1f1f1;
+}
+
+::-webkit-scrollbar-thumb {
+    background: linear-gradient(var(--kenya-green), var(--kenya-red));
+    border-radius: 5px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: linear-gradient(var(--kenya-black), var(--kenya-red));
+}
+
+/* Animation for flash messages */
+.alert {
+    animation: slideDown 0.5s ease;
+}
+
+@keyframes slideDown {
+    from {
+        transform: translateY(-100%);
+        opacity: 0;
+    }
+    to {
+        transform: translateY(0);
+        opacity: 1;
+    }
+}

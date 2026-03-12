@@ -1,0 +1,217 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="mb-4">
+    <a href="{{ url_for('dashboard') }}" class="btn btn-outline-secondary">
+        <i class="bi bi-arrow-left"></i> Back to Dashboard
+    </a>
+</div>
+
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card shadow">
+            <div class="card-header bg-success text-white">
+                <div class="d-flex justify-content-between align-items-center">
+                    <h4 class="mb-0">
+                        <i class="bi bi-building"></i> {{ project.project_name }}
+                    </h4>
+                    <span class="badge bg-light text-dark">
+                        Created: {{ project.created_at[:10] }}
+                    </span>
+                </div>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-2">
+                        <strong>Type:</strong><br>
+                        {% if project.building_type == 'Residential' %}
+                            <span class="badge bg-success">🏠 Residential</span>
+                        {% else %}
+                            <span class="badge bg-primary">🏢 Commercial</span>
+                        {% endif %}
+                    </div>
+                    <div class="col-md-2">
+                        <strong>Dimensions:</strong><br>
+                        {{ project.length }}m × {{ project.width }}m
+                    </div>
+                    <div class="col-md-2">
+                        <strong>Floors:</strong><br>
+                        {{ project.floors }}
+                    </div>
+                    <div class="col-md-2">
+                        <strong>Rooms:</strong><br>
+                        {{ project.rooms }}
+                    </div>
+                    <div class="col-md-2">
+                        <strong>Floor Area:</strong><br>
+                        {{ "%.2f"|format(project.length * project.width * project.floors) }} m²
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mb-4">
+    <div class="col-md-6">
+        <div class="card h-100 shadow">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0"><i class="bi bi-cash"></i> Estimated vs Actual Cost</h5>
+            </div>
+            <div class="card-body">
+                <div class="row text-center">
+                    <div class="col-6">
+                        <h6>Estimated Total</h6>
+                        <p class="display-6 text-primary">
+                            KES {{ "{:,.2f}".format(project.estimated_total_cost) }}
+                        </p>
+                    </div>
+                    <div class="col-6">
+                        <h6>Actual Total (So Far)</h6>
+                        <p class="display-6 text-{% if total_actual > project.estimated_total_cost %}danger{% else %}success{% endif %}">
+                            KES {{ "{:,.2f}".format(total_actual) }}
+                        </p>
+                    </div>
+                </div>
+                {% if total_actual > 0 %}
+                    {% set percentage = (total_actual / project.estimated_total_cost * 100)|round %}
+                    <div class="progress mt-3" style="height: 25px;">
+                        <div class="progress-bar bg-{% if percentage > 100 %}danger{% else %}success{% endif %}" 
+                             style="width: {{ percentage }}%">
+                            {{ percentage }}% of budget used
+                        </div>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <div class="card h-100 shadow">
+            <div class="card-header bg-info text-white">
+                <h5 class="mb-0"><i class="bi bi-box"></i> Materials Breakdown</h5>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-sm table-striped">
+                        <thead>
+                            <tr>
+                                <th>Material</th>
+                                <th>Quantity</th>
+                                <th>Unit</th>
+                                <th>Unit Price</th>
+                                <th>Total</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for material in materials %}
+                                <tr>
+                                    <td>{{ material.name }}</td>
+                                    <td>{{ "%.2f"|format(material.quantity) }}</td>
+                                    <td>{{ material.unit }}</td>
+                                    <td>KES {{ "{:,.2f}".format(material.price_per_unit) }}</td>
+                                    <td>KES {{ "{:,.2f}".format(material.total_cost) }}</td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                        <tfoot>
+                            <tr class="table-primary">
+                                <th colspan="4" class="text-end">Total Materials Cost:</th>
+                                <th>KES {{ "{:,.2f}".format(project.estimated_total_cost) }}</th>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-12">
+        <div class="card shadow">
+            <div class="card-header bg-warning">
+                <h5 class="mb-0"><i class="bi bi-calendar-check"></i> Project Schedule & Progress</h5>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-bordered">
+                        <thead>
+                            <tr>
+                                <th>Phase</th>
+                                <th>Start Date</th>
+                                <th>End Date</th>
+                                <th>Duration</th>
+                                <th>Status</th>
+                                <th>Actual Cost</th>
+                                <th>Update</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for phase in schedule %}
+                                {% set start = phase.start_date.split('-') %}
+                                {% set end = phase.end_date.split('-') %}
+                                <tr>
+                                    <td>
+                                        <strong>{{ phase.phase_name }}</strong>
+                                    </td>
+                                    <td>{{ start[2] }}/{{ start[1] }}/{{ start[0] }}</td>
+                                    <td>{{ end[2] }}/{{ end[1] }}/{{ end[0] }}</td>
+                                    <td>
+                                        {% set days = ((phase.end_date|string)[:10]|to_date - (phase.start_date|string)[:10]|to_date).days %}
+                                        {{ days }} days
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-{% if phase.status == 'Completed' %}success{% elif phase.status == 'Ongoing' %}warning{% else %}secondary{% endif %}">
+                                            {% if phase.status == 'Completed' %}
+                                                <i class="bi bi-check-circle"></i>
+                                            {% elif phase.status == 'Ongoing' %}
+                                                <i class="bi bi-play-circle"></i>
+                                            {% else %}
+                                                <i class="bi bi-clock"></i>
+                                            {% endif %}
+                                            {{ phase.status }}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        KES {{ "{:,.2f}".format(phase.actual_cost) }}
+                                    </td>
+                                    <td>
+                                        <form method="POST" action="{{ url_for('update_phase', phase_id=phase.id) }}" class="d-flex">
+                                            <select name="status" class="form-select form-select-sm me-2" style="width: auto;">
+                                                <option value="Pending" {% if phase.status == 'Pending' %}selected{% endif %}>⏳ Pending</option>
+                                                <option value="Ongoing" {% if phase.status == 'Ongoing' %}selected{% endif %}>▶️ Ongoing</option>
+                                                <option value="Completed" {% if phase.status == 'Completed' %}selected{% endif %}>✅ Completed</option>
+                                            </select>
+                                            <input type="number" name="actual_cost" class="form-control form-control-sm me-2" 
+                                                   placeholder="Add cost" style="width: 100px;" step="0.01" min="0">
+                                            <button type="submit" class="btn btn-sm btn-primary">
+                                                <i class="bi bi-check"></i>
+                                            </button>
+                                        </form>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                
+                <div class="alert alert-secondary mt-3">
+                    <i class="bi bi-info-circle"></i>
+                    <strong>Progress Summary:</strong>
+                    {% set completed = schedule|selectattr('status', 'equalto', 'Completed')|list|length %}
+                    {% set ongoing = schedule|selectattr('status', 'equalto', 'Ongoing')|list|length %}
+                    {% set pending = schedule|selectattr('status', 'equalto', 'Pending')|list|length %}
+                    Completed: {{ completed }} | Ongoing: {{ ongoing }} | Pending: {{ pending }}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Add a custom filter for date conversion -->
+{% macro to_date(date_str) %}
+    {% set parts = date_str.split('-') %}
+    {{ parts[0] }}-{{ parts[1] }}-{{ parts[2] }}
+{% endmacro %}
+{% endblock %}

@@ -1,0 +1,112 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container mt-5">
+    <!-- Hero Section -->
+    <div class="row align-items-center">
+        <div class="col-lg-6">
+            <h1 class="display-4 fw-bold text-primary">
+                Kenyan Construction Cost Estimator
+            </h1>
+            <p class="lead mt-4">
+                Professional construction planning, cost estimation, and project management system designed specifically for Kenyan contractors and homeowners.
+            </p>
+            <p class="mt-3">
+                Get accurate estimates using real Kenyan material prices, labour rates, and construction practices.
+            </p>
+            {% if not current_user.is_authenticated %}
+            <div class="mt-4">
+                <a href="{{ url_for('register') }}" class="btn btn-primary btn-lg me-2">
+                    <i class="fas fa-user-plus"></i> Get Started
+                </a>
+                <a href="{{ url_for('login') }}" class="btn btn-outline-primary btn-lg">
+                    <i class="fas fa-sign-in-alt"></i> Login
+                </a>
+            </div>
+            {% endif %}
+        </div>
+        <div class="col-lg-6">
+            <img src="https://via.placeholder.com/600x400?text=Construction+Site" class="img-fluid rounded shadow" alt="Construction">
+        </div>
+    </div>
+
+    <!-- Features Section -->
+    <div class="row mt-5 pt-5">
+        <h2 class="text-center mb-4">Key Features</h2>
+        
+        <div class="col-md-4 mb-4">
+            <div class="card h-100 shadow-sm">
+                <div class="card-body text-center">
+                    <i class="fas fa-draw-polygon fa-3x text-primary mb-3"></i>
+                    <h5 class="card-title">8 Building Types</h5>
+                    <p class="card-text">
+                        Support for Bungalow, Maisonette, Mansion, Apartments, Commercial buildings, and more with specific Kenyan construction standards.
+                    </p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-4 mb-4">
+            <div class="card h-100 shadow-sm">
+                <div class="card-body text-center">
+                    <i class="fas fa-calculator fa-3x text-primary mb-3"></i>
+                    <h5 class="card-title">Realistic Kenyan Costs</h5>
+                    <p class="card-text">
+                        Accurate material prices, labour rates, and transport costs based on current Kenyan market rates (2024).
+                    </p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-4 mb-4">
+            <div class="card h-100 shadow-sm">
+                <div class="card-body text-center">
+                    <i class="fas fa-chart-line fa-3x text-primary mb-3"></i>
+                    <h5 class="card-title">Cost Comparison</h5>
+                    <p class="card-text">
+                        Track estimated vs actual costs, generate reports, and monitor project progress with visual charts.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- How It Works -->
+    <div class="row mt-5 pt-5">
+        <h2 class="text-center mb-5">How It Works</h2>
+        
+        <div class="col-md-3 text-center">
+            <div class="rounded-circle bg-primary text-white d-inline-flex justify-content-center align-items-center mb-3" style="width: 60px; height: 60px;">
+                <h3 class="mb-0">1</h3>
+            </div>
+            <h5>Create Project</h5>
+            <p>Enter project details, dimensions, and select building type</p>
+        </div>
+        
+        <div class="col-md-3 text-center">
+            <div class="rounded-circle bg-primary text-white d-inline-flex justify-content-center align-items-center mb-3" style="width: 60px; height: 60px;">
+                <h3 class="mb-0">2</h3>
+            </div>
+            <h5>Choose Estimation Mode</h5>
+            <p>Full project estimate or stage-by-stage calculation</p>
+        </div>
+        
+        <div class="col-md-3 text-center">
+            <div class="rounded-circle bg-primary text-white d-inline-flex justify-content-center align-items-center mb-3" style="width: 60px; height: 60px;">
+                <h3 class="mb-0">3</h3>
+            </div>
+            <h5>Get Detailed Breakdown</h5>
+            <p>Materials, labour, transport, and timeline with 10% contingency</p>
+        </div>
+        
+        <div class="col-md-3 text-center">
+            <div class="rounded-circle bg-primary text-white d-inline-flex justify-content-center align-items-center mb-3" style="width: 60px; height: 60px;">
+                <h3 class="mb-0">4</h3>
+            </div>
+            <h5>Track & Compare</h5>
+            <p>Update actual expenses, generate reports, and compare costs</p>
+        </div>
+    </div>
+</div>
+{% endblock %}
+ 

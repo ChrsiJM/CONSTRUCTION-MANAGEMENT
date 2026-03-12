@@ -1,0 +1,306 @@
+<!-- templates/print_report.html -->
+<!DOCTYPE html>
+<html>
+<head>
+    <title>{{ project.project_name }} - Construction Report</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 40px;
+            color: #333;
+        }
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            border-bottom: 2px solid #28a745;
+            padding-bottom: 20px;
+        }
+        .header h1 {
+            color: #28a745;
+            margin-bottom: 5px;
+        }
+        .project-info {
+            background-color: #f8f9fa;
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 30px;
+        }
+        .project-info table {
+            width: 100%;
+        }
+        .project-info td {
+            padding: 5px;
+        }
+        .project-info td:first-child {
+            font-weight: bold;
+            width: 200px;
+        }
+        .summary {
+            margin-bottom: 30px;
+        }
+        .summary h2 {
+            color: #28a745;
+            border-bottom: 1px solid #ddd;
+            padding-bottom: 10px;
+        }
+        .summary-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        .summary-table th, .summary-table td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+        .summary-table th {
+            background-color: #28a745;
+            color: white;
+        }
+        .summary-table tr:hover {
+            background-color: #f5f5f5;
+        }
+        .total-row {
+            font-weight: bold;
+            background-color: #e8f5e9;
+        }
+        .estimates {
+            margin-bottom: 30px;
+        }
+        .estimates h2 {
+            color: #28a745;
+            border-bottom: 1px solid #ddd;
+            padding-bottom: 10px;
+        }
+        .estimates-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        .estimates-table th, .estimates-table td {
+            padding: 10px;
+            text-align: left;
+            border: 1px solid #ddd;
+        }
+        .estimates-table th {
+            background-color: #28a745;
+            color: white;
+        }
+        .estimates-table tr:nth-child(even) {
+            background-color: #f9f9f9;
+        }
+        .footer {
+            margin-top: 50px;
+            text-align: center;
+            font-size: 12px;
+            color: #666;
+            border-top: 1px solid #ddd;
+            padding-top: 20px;
+        }
+        .print-button {
+            text-align: center;
+            margin: 20px 0;
+        }
+        .print-button button {
+            background-color: #28a745;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+        .print-button button:hover {
+            background-color: #218838;
+        }
+        @media print {
+            .print-button {
+                display: none;
+            }
+            body {
+                margin: 20px;
+            }
+        }
+        .variance-positive {
+            color: #dc3545;
+        }
+        .variance-negative {
+            color: #28a745;
+        }
+    </style>
+</head>
+<body>
+    <div class="print-button">
+        <button onclick="window.print()">Print Report</button>
+        <button onclick="window.close()">Close</button>
+    </div>
+
+    <div class="header">
+        <h1>{{ project.project_name }}</h1>
+        <h3>Construction Cost Report</h3>
+        <p>Generated on: {{ now().strftime('%d/%m/%Y %H:%M') }}</p>
+    </div>
+
+    <div class="project-info">
+        <h2>Project Information</h2>
+        <table>
+            <tr>
+                <td>Building Type:</td>
+                <td>{{ project.building_type }}</td>
+            </tr>
+            <tr>
+                <td>Dimensions:</td>
+                <td>{{ project.length }}m × {{ project.width }}m × {{ project.floors }} floors</td>
+            </tr>
+            <tr>
+                <td>Floor Area:</td>
+                <td>{{ project.floor_area() }} m²</td>
+            </tr>
+            <tr>
+                <td>Location:</td>
+                <td>{{ project.location or 'Not specified' }}</td>
+            </tr>
+            <tr>
+                <td>Status:</td>
+                <td>{{ project.status }}</td>
+            </tr>
+            <tr>
+                <td>Created:</td>
+                <td>{{ project.created_at.strftime('%d/%m/%Y') }}</td>
+            </tr>
+        </table>
+    </div>
+
+    <div class="summary">
+        <h2>Cost Summary</h2>
+        <table class="summary-table">
+            <tr>
+                <th>Item</th>
+                <th>Estimated (KES)</th>
+                <th>Actual (KES)</th>
+                <th>Variance (KES)</th>
+                <th>Variance (%)</th>
+            </tr>
+            <tr>
+                <td>Materials</td>
+                <td>{{ "{:,.0f}".format(summary.total_materials) }}</td>
+                <td>{{ "{:,.0f}".format(summary.total_actual|default(0)) }}</td>
+                <td class="{% if summary.total_actual - summary.total_materials > 0 %}variance-positive{% else %}variance-negative{% endif %}">
+                    {{ "{:,.0f}".format(summary.total_actual|default(0) - summary.total_materials) }}
+                </td>
+                <td class="{% if summary.total_actual - summary.total_materials > 0 %}variance-positive{% else %}variance-negative{% endif %}">
+                    {% if summary.total_materials > 0 %}
+                        {{ "{:.1f}".format((summary.total_actual|default(0) - summary.total_materials) / summary.total_materials * 100) }}%
+                    {% else %}
+                        0%
+                    {% endif %}
+                </td>
+            </tr>
+            <tr>
+                <td>Labour</td>
+                <td>{{ "{:,.0f}".format(summary.total_labour) }}</td>
+                <td colspan="3">-</td>
+            </tr>
+            <tr>
+                <td>Contingency (10%)</td>
+                <td>{{ "{:,.0f}".format(summary.total_contingency) }}</td>
+                <td colspan="3">-</td>
+            </tr>
+            <tr class="total-row">
+                <td>TOTAL</td>
+                <td>{{ "{:,.0f}".format(summary.total_estimated) }}</td>
+                <td>{{ "{:,.0f}".format(summary.total_actual|default(0)) }}</td>
+                <td class="{% if summary.variance > 0 %}variance-positive{% else %}variance-negative{% endif %}">
+                    {{ "{:,.0f}".format(summary.variance|default(0)) }}
+                </td>
+                <td class="{% if summary.variance > 0 %}variance-positive{% else %}variance-negative{% endif %}">
+                    {{ "{:.1f}".format(summary.variance_percentage|default(0)) }}%
+                </td>
+            </tr>
+        </table>
+    </div>
+
+    <div class="estimates">
+        <h2>Stage-by-Stage Breakdown</h2>
+        <table class="estimates-table">
+            <thead>
+                <tr>
+                    <th>Stage</th>
+                    <th>Construction Type</th>
+                    <th>Materials (KES)</th>
+                    <th>Labour (KES)</th>
+                    <th>Subtotal (KES)</th>
+                    <th>Contingency (KES)</th>
+                    <th>Total (KES)</th>
+                    <th>Duration (days)</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for estimate in estimates %}
+                <tr>
+                    <td><strong>{{ estimate.stage_name }}</strong></td>
+                    <td>{{ estimate.construction_type|title }}</td>
+                    <td>{{ "{:,.0f}".format(estimate.material_cost) }}</td>
+                    <td>{{ "{:,.0f}".format(estimate.labour_cost) }}</td>
+                    <td>{{ "{:,.0f}".format(estimate.subtotal) }}</td>
+                    <td>{{ "{:,.0f}".format(estimate.contingency) }}</td>
+                    <td><strong>{{ "{:,.0f}".format(estimate.total_cost) }}</strong></td>
+                    <td>{{ estimate.duration_days }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+            <tfoot>
+                <tr style="font-weight: bold; background-color: #e8f5e9;">
+                    <td colspan="2">TOTALS</td>
+                    <td>{{ "{:,.0f}".format(summary.total_materials) }}</td>
+                    <td>{{ "{:,.0f}".format(summary.total_labour) }}</td>
+                    <td>{{ "{:,.0f}".format(summary.total_materials + summary.total_labour) }}</td>
+                    <td>{{ "{:,.0f}".format(summary.total_contingency) }}</td>
+                    <td>{{ "{:,.0f}".format(summary.total_estimated) }}</td>
+                    <td>{{ estimates|sum(attribute='duration_days') }} days</td>
+                </tr>
+            </tfoot>
+        </table>
+    </div>
+
+    {% if expenses %}
+    <div class="estimates">
+        <h2>Actual Expenses</h2>
+        <table class="estimates-table">
+            <thead>
+                <tr>
+                    <th>Date</th>
+                    <th>Description</th>
+                    <th>Type</th>
+                    <th>Amount (KES)</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for expense in expenses %}
+                <tr>
+                    <td>{{ expense.date.strftime('%d/%m/%Y') }}</td>
+                    <td>{{ expense.description }}</td>
+                    <td>{{ expense.expense_type }}</td>
+                    <td>{{ "{:,.0f}".format(expense.amount) }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+            <tfoot>
+                <tr style="font-weight: bold; background-color: #e8f5e9;">
+                    <td colspan="3">TOTAL ACTUAL EXPENSES</td>
+                    <td>{{ "{:,.0f}".format(summary.total_actual) }}</td>
+                </tr>
+            </tfoot>
+        </table>
+    </div>
+    {% endif %}
+
+    <div class="footer">
+        <p>Report generated by Kenyan Construction Cost Estimation System</p>
+        <p>This is a computer-generated document. All figures are estimates based on 2026 market rates.</p>
+    </div>
+
+    <script>
+        // Auto-print when page loads (optional)
+        // window.onload = function() { window.print(); }
+    </script>
+</body>
+</html>

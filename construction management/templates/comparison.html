@@ -1,0 +1,166 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container mt-4">
+    <!-- Header -->
+    <div class="row mb-4">
+        <div class="col">
+            <h2>
+                <i class="fas fa-chart-bar"></i> Cost Comparison
+                <small class="text-muted">{{ project.project_name }}</small>
+            </h2>
+            <p>Estimated vs Actual Costs Analysis</p>
+        </div>
+        <div class="col-auto">
+            <a href="{{ url_for('generate_report', project_id=project.id) }}" class="btn btn-primary">
+                <i class="fas fa-file-pdf"></i> Download Report
+            </a>
+        </div>
+    </div>
+
+    <!-- Summary Cards -->
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="card bg-primary text-white">
+                <div class="card-body">
+                    <h6>Total Estimated</h6>
+                    <h4>KES {{ "%.0f"|format(summary.total_estimated) }}</h4>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-info text-white">
+                <div class="card-body">
+                    <h6>Total Actual</h6>
+                    <h4>KES {{ "%.0f"|format(summary.total_actual) }}</h4>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card {% if variances.total > 0 %}bg-danger{% else %}bg-success{% endif %} text-white">
+                <div class="card-body">
+                    <h6>Variance</h6>
+                    <h4>{{ "%.1f"|format(variances.total) }}%</h4>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-warning">
+                <div class="card-body">
+                    <h6>Difference</h6>
+                    <h4>KES {{ "%.0f"|format(summary.total_actual - summary.total_estimated) }}</h4>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Chart -->
+    <div class="card shadow mb-4">
+        <div class="card-header bg-primary text-white">
+            <h5 class="mb-0"><i class="fas fa-chart-bar"></i> Cost Breakdown Comparison</h5>
+        </div>
+        <div class="card-body text-center">
+            <img src="data:image/png;base64,{{ chart_image }}" class="img-fluid" alt="Comparison Chart">
+        </div>
+    </div>
+
+    <!-- Detailed Breakdown -->
+    <div class="row">
+        <div class="col-md-6">
+            <div class="card shadow">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0">Cost Category Breakdown</h5>
+                </div>
+                <div class="card-body">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>Category</th>
+                                <th>Estimated</th>
+                                <th>Actual</th>
+                                <th>Variance</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>Materials</td>
+                                <td>KES {{ "%.0f"|format(summary.material_estimated) }}</td>
+                                <td>KES {{ "%.0f"|format(summary.material_actual) }}</td>
+                                <td class="{% if variances.material > 0 %}text-danger{% else %}text-success{% endif %}">
+                                    {{ "%.1f"|format(variances.material) }}%
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>Labour</td>
+                                <td>KES {{ "%.0f"|format(summary.labour_estimated) }}</td>
+                                <td>KES {{ "%.0f"|format(summary.labour_actual) }}</td>
+                                <td class="{% if variances.labour > 0 %}text-danger{% else %}text-success{% endif %}">
+                                    {{ "%.1f"|format(variances.labour) }}%
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>Transport</td>
+                                <td>KES {{ "%.0f"|format(summary.transport_estimated) }}</td>
+                                <td>KES {{ "%.0f"|format(summary.transport_actual) }}</td>
+                                <td class="{% if variances.transport > 0 %}text-danger{% else %}text-success{% endif %}">
+                                    {{ "%.1f"|format(variances.transport) }}%
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>Contingency (10%)</td>
+                                <td>KES {{ "%.0f"|format(summary.contingency_estimated) }}</td>
+                                <td>N/A</td>
+                                <td>N/A</td>
+                            </tr>
+                            <tr class="table-primary">
+                                <th>Total</th>
+                                <th>KES {{ "%.0f"|format(summary.total_estimated) }}</th>
+                                <th>KES {{ "%.0f"|format(summary.total_actual) }}</th>
+                                <th>{{ "%.1f"|format(variances.total) }}%</th>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <div class="card shadow">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0">Stage-by-Stage Comparison</h5>
+                </div>
+                <div class="card-body">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>Stage</th>
+                                <th>Estimated</th>
+                                <th>Actual</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for stage in stages %}
+                            <tr>
+                                <td>{{ stage.stage_name }}</td>
+                                <td>KES {{ "%.0f"|format(stage.estimated_cost) }}</td>
+                                <td>KES {{ "%.0f"|format(stage.actual_cost) }}</td>
+                                <td>
+                                    {% if stage.status == 'Completed' %}
+                                        <span class="badge bg-success">Done</span>
+                                    {% elif stage.status == 'In Progress' %}
+                                        <span class="badge bg-warning">Progress</span>
+                                    {% else %}
+                                        <span class="badge bg-secondary">Pending</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
